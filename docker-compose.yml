@@ -9,11 +9,7 @@ services:
       JUPYTER_TOKEN: "${JUPYTER_TOKEN:?bitte ein starkes JUPYTER_TOKEN setzen}"
     volumes:
       # Persistiert deine Notebooks ueber Rebuilds/Neustarts hinweg
-      - cpp_jupyter_data:/home/jovyan/work
-    ports:
-      # NUR fuer lokalen/direkten Betrieb. Bei Coolify diese Zeile ENTFERNEN
-      # oder auf 127.0.0.1 binden – Coolify uebernimmt Reverse-Proxy + SSL.
-      - "127.0.0.1:8888:8888"
+      - cpp_jupyter_data:/workspace
 
 volumes:
   cpp_jupyter_data:

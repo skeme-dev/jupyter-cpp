@@ -16,14 +16,18 @@ RUN mamba install -y -c conda-forge \
     && mamba clean -a -y
 
 # --- Non-root User -----------------------------------------------------------
-ARG NB_USER=jovyan
-ARG NB_UID=1000
-RUN useradd -m -u ${NB_UID} ${NB_USER}
+# Kein festes -u: das Base-Image belegt UID 1000 bereits (sonst useradd exit 4).
+# Das System vergibt die naechste freie UID und legt eine gleichnamige Gruppe an.
+ARG NB_USER=cppuser
+RUN useradd -m -s /bin/bash ${NB_USER} \
+    && mkdir -p /workspace \
+    && chown -R ${NB_USER}:${NB_USER} /workspace
+
 USER ${NB_USER}
-WORKDIR /home/${NB_USER}/work
+WORKDIR /workspace
 
 # Tutorial-Notebook mit ausliefern (muss im Build-Context liegen)
-COPY --chown=${NB_UID}:${NB_UID} cpp_jupyter_tutorial.ipynb ./
+COPY --chown=${NB_USER}:${NB_USER} cpp_jupyter_tutorial.ipynb ./
 
 EXPOSE 8888
 
@@ -33,5 +37,5 @@ CMD ["jupyter", "lab", \
      "--ip=0.0.0.0", \
      "--port=8888", \
      "--no-browser", \
-     "--ServerApp.root_dir=/home/jovyan/work", \
+     "--ServerApp.root_dir=/workspace", \
      "--ServerApp.trust_xheaders=True"]
